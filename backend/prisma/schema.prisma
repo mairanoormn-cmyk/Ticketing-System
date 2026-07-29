@@ -1,0 +1,105 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  IT_STAFF
+}
+
+enum Category {
+  SOFTWARE_HARDWARE
+  INTERNET
+  E_OFFICE
+  OTHER
+}
+
+enum ContactMethod {
+  PTCL
+  INTERCOMM
+}
+
+enum Status {
+  NEW
+  ACKNOWLEDGED
+  IN_PROGRESS
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+model User {
+  id               String            @id @default(uuid())
+  fullName         String
+  email            String            @unique
+  password         String
+  role             Role
+  createdAt        DateTime          @default(now())
+  
+  complaints       Complaint[]
+  complaintUpdates ComplaintUpdate[]
+
+  @@map("users")
+}
+
+model Complaint {
+  id             String            @id
+  category       Category
+  roomNo         String
+  block          String
+  rank           Int
+  priorityLevel  String
+  contactMethod  ContactMethod
+  contactNumber  String
+  status         Status            @default(NEW)
+  submittedAt    DateTime          @default(now())
+  timerExpiresAt DateTime?
+  dispatchedTo   String?
+  handledById    String?
+  
+  handledBy      User?             @relation(fields: [handledById], references: [id])
+  updates        ComplaintUpdate[]
+  notifications  Notification[]
+
+  @@map("complaints")
+}
+
+model ComplaintUpdate {
+  id           String    @id @default(uuid())
+  complaintId  String
+  handledById  String
+  comment      String
+  status       Status
+  updateDate   DateTime  @default(now())
+
+  complaint    Complaint @relation(fields: [complaintId], references: [id])
+  handledBy    User      @relation(fields: [handledById], references: [id])
+
+  @@map("complaint_updates")
+}
+
+model Notification {
+  id            String    @id @default(uuid())
+  complaintId   String
+  recipientType String
+  message       String
+  isRead        Boolean   @default(false)
+  sentAt        DateTime  @default(now())
+
+  complaint     Complaint @relation(fields: [complaintId], references: [id])
+
+  @@map("notifications")
+}
+
+model AuthSession {
+  sid    String   @id @map("sid")
+  sess   Json     @map("sess")
+  expire DateTime @map("expire")
+
+  @@map("auth_sessions")
+}

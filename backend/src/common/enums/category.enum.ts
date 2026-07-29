@@ -1,0 +1,6 @@
+export enum Category {
+  SOFTWARE_HARDWARE = 'SOFTWARE_HARDWARE',
+  INTERNET = 'INTERNET',
+  E_OFFICE = 'E_OFFICE',
+  OTHER = 'OTHER',
+}
