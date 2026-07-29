@@ -15,6 +15,11 @@ export class AuthService {
       return null;
     }
 
+    // Deactivated staff/admin are blocked from logging in
+    if (!user.isActive) {
+      return null;
+    }
+
     // Check permitted roles (restricted to ADMIN or IT_STAFF)
     if (user.role !== 'ADMIN' && user.role !== 'IT_STAFF') {
       return null;
